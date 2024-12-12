@@ -8,7 +8,7 @@ CONFIG += c++11
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
 # deprecated API in order to know how to port your code away from it.
-DEFINES += QT_DEPRECATED_WARNINGS
+DEFINES += QT_DEPRECATED_WARNINGS #QUIT_DEBUG
 
 # You can also make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.
@@ -16,10 +16,25 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/button.cpp \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/image.cpp \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/label.cpp \
+    EncryptDecryptTextFiles/AboutWidget/aboutwidget.cpp \
+    EncryptDecryptTextFiles/AboutWidget/littlefontlabel.cpp \
+    EncryptDecryptTextFiles/FileTools1/FileTool1/files.cpp \
+    EncryptDecryptTextFiles/YouCrypt/textfilescrypt.cpp \
     main.cpp \
     widget.cpp
 
 HEADERS += \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/button.h \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/image.h \
+    EncryptDecryptTextFiles/AboutWidget/Widgets/label.h \
+    EncryptDecryptTextFiles/AboutWidget/aboutwidget.h \
+    EncryptDecryptTextFiles/AboutWidget/littlefontlabel.h \
+    EncryptDecryptTextFiles/FileTools1/FileTool1/files.h \
+    EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h \
+    EncryptDecryptTextFiles/YouCrypt/youcrypt.hpp \
     widget.h
 
 FORMS += \

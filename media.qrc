@@ -1,10 +1,10 @@
 <RCC>
     <qresource prefix="/">
-        <file>Alarm03.wav</file>
         <file>icon.ico</file>
         <file>images/icon1.ico</file>
         <file>images/icon2.ico</file>
         <file>images/icon3.ico</file>
         <file>images/icon.ico</file>
+        <file>Alarm.wav</file>
     </qresource>
 </RCC>

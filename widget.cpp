@@ -3,6 +3,12 @@
 
 #include <QTimer>
 #include <QSound>
+#include <QCloseEvent>
+#include <QDebug>
+//app
+#include "EncryptDecryptTextFiles/AboutWidget/aboutwidget.h"
+#include "EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h"
+
 
 
 Widget::Widget(QWidget *parent)
@@ -10,17 +16,32 @@ Widget::Widget(QWidget *parent)
     , ui(new Ui::Widget)
 {
     ui->setupUi(this);
+
+    d1.setPath(QDir::homePath()+"/tempoSettings/");
+#ifndef QUIT_DEBUG
+    qDebug()<<d1.path();
+#endif
+    d1.mkdir(d1.path());
+    filename=d1.path()+"/tempo_settings.txt";
+
+    f=new TextFilesCrypt(32,-12,5);
+    f->decrypt(filename, filename);
+    openFile();
+
+    setWindowTitle(tr("Temporizador"));
+    setFont(QFont("Calibri",14));
     setStyleSheet("QWidget{"
                   "color:white;"
                   "background-color:darkblue;}");
+    setMaximumSize(360,200);
+    setMinimumSize(360,200);
+
     t=new QTimer;
     connect(t, &QTimer::timeout,
             this, &Widget::proceed);
     t2=new QTimer;
     connect(t2, &QTimer::timeout,
             this, &Widget::play);
-    setWindowTitle(tr("Temporizador"));
-    setFont(QFont("",14));
 }
 
 Widget::~Widget()
@@ -48,7 +69,7 @@ Widget::proceed()
     if (secs<=0x0)
     {
         secs=0;
-        QSound::play(":/Alarm03.wav");
+        QSound::play(":/Alarm.wav");
         t->stop();
         ui->secondsLabel->setText(tr("Tiempo Cumplido"));
         setWindowTitle(tr("Tiempo Cumplido"));
@@ -86,7 +107,7 @@ Widget::play()
 {
     ++secs;
     if (secs%0x2==0x1)
-        QSound::play(":/Alarm03.wav");
+        QSound::play(":/Alarm.wav");
     //----------------seleccion de la img a mostrar
     ui->label_3->setText("");
     ui->label_3->setPixmap(
@@ -113,3 +134,56 @@ void Widget::showBeginButton()
     ui->pushButton->setText(tr("Comenzar"));
 }
 
+
+void Widget::on_about_pushButton_clicked()
+{
+    AboutWidget *w=new AboutWidget(this);
+    w->setIconFilename(":/images/icon.ico");
+    w->setAppNameString("Temporizador");
+
+    w->show();
+}
+
+void Widget::closeEvent(QCloseEvent *event)
+{
+    saveFile();
+
+    f->encrypt(filename, filename);
+
+    event->accept();
+}
+
+void Widget::openFile()
+{
+    QFile f1(filename);
+    if (f1.open(QIODevice::Text | QIODevice::ReadOnly))
+    {
+        QByteArray content=f1.readAll();
+#ifndef QUIT_DEBUG
+        qDebug()<< content <<"es el array leido";
+#endif
+        ui->spinBox->setValue(
+                        content.toInt()
+                    );
+        f1.close();
+    }
+}
+
+void Widget::saveFile()
+{
+    QFile f1(filename);
+    if (f1.open(QIODevice::Text | QIODevice::WriteOnly))
+    {
+        QByteArray content(
+                    QByteArray(
+                        QString::number(
+                                ui->spinBox->value()
+                            ).toStdString().c_str()));
+#ifndef QUIT_DEBUG
+        qDebug()<< content <<"es el array a salvar";
+#endif
+        f1.write(
+                    content);
+        f1.close();
+    }
+}
