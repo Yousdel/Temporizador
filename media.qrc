@@ -6,5 +6,7 @@
         <file>images/icon3.ico</file>
         <file>images/icon.ico</file>
         <file>Alarm.wav</file>
+        <file>Alarm2.wav</file>
+        <file>Alarm3.wav</file>
     </qresource>
 </RCC>

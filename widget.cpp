@@ -1,47 +1,59 @@
 #include "widget.h"
 #include "ui_widget.h"
 
-#include <QTimer>
-#include <QSound>
+#include "myfiles.h"
+
 #include <QCloseEvent>
 #include <QDebug>
 //app
 #include "EncryptDecryptTextFiles/AboutWidget/aboutwidget.h"
 #include "EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h"
+#include "changeaudiodialog.h"
+#include "soundplaying.h"
 
-
+void Widget::showCompletedWindowTitle(){
+    setWindowTitle(tr("Tiempo Completado"));
+}
 
 Widget::Widget(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::Widget)
 {
     ui->setupUi(this);
+    countingSecsWidget = new CountingSecondsWidget(0, this);
 
-    d1.setPath(QDir::homePath()+"/tempoSettings/");
+    connect(countingSecsWidget, &CountingSecondsWidget::timeCompleted,
+            this, &Widget::showCompletedWindowTitle);
+    connect(countingSecsWidget, &CountingSecondsWidget::complete30SecsFinalTimeFinished,
+            this, &Widget::showBeginButton);
+
+    d1.setPath(QDir::homePath() + "/tempoSettings/");
 #ifndef QUIT_DEBUG
-    qDebug()<<d1.path();
+    qDebug() << "d1.path:" << d1.path();
 #endif
     d1.mkdir(d1.path());
-    filename=d1.path()+"/tempo_settings.txt";
+    filename = d1.path()+"/tempo_settings.txt";
+    audiofilename = d1.path()+"/audio.txt";
 
-    f=new TextFilesCrypt(32,-12,5);
+    f = new TextFilesCrypt(32,-12,5);
     f->decrypt(filename, filename);
     openFile();
+    f->encrypt(filename, filename);
+
+    f=new TextFilesCrypt(22,-10,7);
+    f->decrypt(audiofilename, audiofilename);
+    openFile(true);
+    f->encrypt(audiofilename, audiofilename);
 
     setWindowTitle(tr("Temporizador"));
     setFont(QFont("Calibri",14));
     setStyleSheet("QWidget{"
                   "color:white;"
                   "background-color:darkblue;}");
-    setMaximumSize(360,200);
-    setMinimumSize(360,200);
+    setMaximumSize(390,200);
+    setMinimumSize(390,200);
 
-    t=new QTimer;
-    connect(t, &QTimer::timeout,
-            this, &Widget::proceed);
-    t2=new QTimer;
-    connect(t2, &QTimer::timeout,
-            this, &Widget::play);
+    ui->horizontalLayout_2->addWidget(countingSecsWidget);
 }
 
 Widget::~Widget()
@@ -53,85 +65,39 @@ Widget::~Widget()
 void
 Widget::on_spinBox_editingFinished()
 {
-    showBeginButton();
+    showBeginButton();    
 }
 
-void
-Widget::proceed()
-{
-    ui->secondsLabel->setText(
-                QString(tr("Faltan %1 minutos  y \n"
-                        " %2 segundos")).arg(
-                QString::number((int)secs/60)).arg(
-                    QString::number(secs%60)));
-    ui->pushButton->setText("Detener");
-    --secs;
-    if (secs<=0x0)
-    {
-        secs=0;
-        QSound::play(":/Alarm.wav");
-        t->stop();
-        ui->secondsLabel->setText(tr("Tiempo Cumplido"));
-        setWindowTitle(tr("Tiempo Cumplido"));
-
-        t2->start(1500);
-    }
-}
 
 void
 Widget::on_pushButton_clicked()
 {
-    if (ui->spinBox->value()==0x0)
+    if (ui->spinBox->value() == 0x0 && ui->secsSpinBox->value() == 0x0)
         return;
-    if (ui->pushButton->text()==tr("Detener"))
+
+    // clic en Detener --------------------------------------------------------------
+    if (ui->pushButton->text() == tr("Detener"))  // si se da clic en Detener
     {
         //detener todo
+        countingSecsWidget->stop();
         showBeginButton();
-        t->stop();
-        t2->stop();
         setWindowTitle(tr("Temporizador"));
-        ui->secondsLabel->setText("");
-        ui->label_3->setPixmap(QPixmap());
         return;
     }
-    //comenzar
-    int mi=
-            ui->spinBox->value();
-    secs= mi*60;
-    proceed();
-    t->start(1000);
+
+    // si se da clic en Comenzar -----------------------------------------------------
+    int mi = ui->spinBox->value(); // cantidad de minutos
+    int secs = mi*60 + ui->secsSpinBox->value(); // cantidad de segundos
+    countingSecsWidget->setSecs(secs);
+    countingSecsWidget->start();
+    ui->pushButton->setText(tr("Detener"));
 }
 
-void
-Widget::play()
-{
-    ++secs;
-    if (secs%0x2==0x1)
-        QSound::play(":/Alarm.wav");
-    //----------------seleccion de la img a mostrar
-    ui->label_3->setText("");
-    ui->label_3->setPixmap(
-                QIcon(
-                    QString(":/images/icon%1.ico").
-                    arg(imageNumber<=0x3?
-                            QString::number(imageNumber):"")
-                    ).pixmap(40, 40));
-    ++imageNumber;
-    if(imageNumber>0x4){
-        imageNumber=1;
-    }
-
-    if (secs ==0x1e /*30*/)
-    {
-        t2->stop();
-        ui->label_3->setPixmap(QPixmap());
-        showBeginButton();
-    }
-}
 
 void Widget::showBeginButton()
 {
     ui->pushButton->setText(tr("Comenzar"));
+    setWindowTitle(tr("Temporizador"));
 }
 
 
@@ -139,51 +105,60 @@ void Widget::on_about_pushButton_clicked()
 {
     AboutWidget *w=new AboutWidget(this);
     w->setIconFilename(":/images/icon.ico");
-    w->setAppNameString("Temporizador");
+    w->setAppNameString("Temporizador v.2.1");
 
     w->show();
 }
 
 void Widget::closeEvent(QCloseEvent *event)
 {
+    f = new TextFilesCrypt(32,-12,5);
     saveFile();
-
     f->encrypt(filename, filename);
+
+    f = new TextFilesCrypt(22,-10,7);
+    saveFile(true);
+    f->encrypt(audiofilename, audiofilename);
+    countingSecsWidget->stop();
 
     event->accept();
 }
 
-void Widget::openFile()
+void Widget::openFile(bool audio_)
 {
-    QFile f1(filename);
-    if (f1.open(QIODevice::Text | QIODevice::ReadOnly))
+    qDebug() << "Widget::openFile("<< audio_ <<");";
+    MyFiles f_;
+    f_.setAudiofilename(audiofilename);
+    f_.setFilename(filename);
+    f_.setMinutes(0);
+    f_.openFile(audio_);
+
+    // reflejar lo leido en GUI
+    if (audio_==false){
+        ui->spinBox->setValue(f_.getMinutes());
+        ui->secsSpinBox->setValue(f_.getSeconds());
+    }
+    else
     {
-        QByteArray content=f1.readAll();
-#ifndef QUIT_DEBUG
-        qDebug()<< content <<"es el array leido";
-#endif
-        ui->spinBox->setValue(
-                        content.toInt()
-                    );
-        f1.close();
+        countingSecsWidget->setAudio(f_.getAudio());
     }
 }
 
-void Widget::saveFile()
+void Widget::saveFile(bool audio_)
 {
-    QFile f1(filename);
-    if (f1.open(QIODevice::Text | QIODevice::WriteOnly))
-    {
-        QByteArray content(
-                    QByteArray(
-                        QString::number(
-                                ui->spinBox->value()
-                            ).toStdString().c_str()));
-#ifndef QUIT_DEBUG
-        qDebug()<< content <<"es el array a salvar";
-#endif
-        f1.write(
-                    content);
-        f1.close();
-    }
+    MyFiles f;
+    f.setAudiofilename(audiofilename);
+    f.setFilename(filename);
+    f.setMinutes(ui->spinBox->value());
+    f.setSeconds(ui->secsSpinBox->value());
+    f.setAudio(countingSecsWidget->getAudio());
+    f.saveFile(audio_);
+}
+
+void Widget::on_changeAudioBtn_clicked()
+{
+    ChangeAudioDialog *d=
+            new ChangeAudioDialog(this);
+    if (!d->exec()) return;
+    countingSecsWidget->setAudio(d->audio());
 }

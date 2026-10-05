@@ -23,7 +23,11 @@ SOURCES += \
     EncryptDecryptTextFiles/AboutWidget/littlefontlabel.cpp \
     EncryptDecryptTextFiles/FileTools1/FileTool1/files.cpp \
     EncryptDecryptTextFiles/YouCrypt/textfilescrypt.cpp \
+    changeaudiodialog.cpp \
+    countingseconds.cpp \
     main.cpp \
+    myfiles.cpp \
+    soundplaying.cpp \
     widget.cpp
 
 HEADERS += \
@@ -35,9 +39,14 @@ HEADERS += \
     EncryptDecryptTextFiles/FileTools1/FileTool1/files.h \
     EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h \
     EncryptDecryptTextFiles/YouCrypt/youcrypt.hpp \
+    changeaudiodialog.h \
+    countingseconds.h \
+    myfiles.h \
+    soundplaying.h \
     widget.h
 
 FORMS += \
+    changeaudiodialog.ui \
     widget.ui
 
 TRANSLATIONS += \

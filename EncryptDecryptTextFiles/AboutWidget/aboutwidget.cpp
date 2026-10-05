@@ -5,9 +5,9 @@
 #include <QHBoxLayout>
 //app
 #include "littlefontlabel.h"
-#include "AboutWidget/Widgets/label.h"
-#include "AboutWidget/Widgets/button.h"
-#include "AboutWidget/Widgets/image.h"
+#include "Widgets/label.h"
+#include "Widgets/button.h"
+#include "Widgets/image.h"
 
 
 AboutWidget::AboutWidget(QWidget *parent):
