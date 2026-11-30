@@ -8,19 +8,51 @@
 #include <QDebug>
 
 
+ITimeDisplayWidget *CountingSecondsWidget::getTimeDisplayWidget() const
+{
+    return timeDisplayWidget;
+}
+
+void CountingSecondsWidget::setTimeDisplayWidget(ITimeDisplayWidget *newTimeDisplayWidget)
+{
+    if (timeDisplayWidget != nullptr){
+        delete timeDisplayWidget;
+    }
+    timeDisplayWidget = newTimeDisplayWidget;
+}
+
+void CountingSecondsWidget::updateWidget()
+{
+    if (timeDisplayWidget != nullptr){
+        timeDisplayWidget->initialize();
+    }
+    if (imageLabel != nullptr){
+        delete imageLabel;
+    }
+    imageLabel = new QLabel(this);
+
+    // organizacion del layout
+    if (layout()){
+        QLayout *l_before = layout();
+        delete l_before;
+    }
+
+    QHBoxLayout *l = new QHBoxLayout(this);
+    l->addStretch(1);
+    if (timeDisplayWidget != nullptr){
+        l->addWidget(timeDisplayWidget);
+    }
+    l->addWidget(imageLabel);
+    l->addStretch(1);
+
+    setLayout(l);
+}
+
 CountingSecondsWidget::CountingSecondsWidget(int secs, QWidget *parent)
     : QWidget{parent}
 {
     this->secs = secs;
     sound = new SoundPlaying();
-
-    secondsLabel = new QLabel("-", this);
-    imageLabel = new QLabel(this);
-    QHBoxLayout *l= new QHBoxLayout(this);
-    l->addStretch(1);
-    l->addWidget(secondsLabel);
-    l->addWidget(imageLabel);
-    l->addStretch(1);
 
     t=new QTimer;
     connect(t, &QTimer::timeout,
@@ -29,6 +61,7 @@ CountingSecondsWidget::CountingSecondsWidget(int secs, QWidget *parent)
 
 void CountingSecondsWidget::start()
 {
+    timeDisplayWidget->initialize();
     t->start(1000);
 }
 
@@ -36,7 +69,7 @@ void CountingSecondsWidget::stop()
 {
     t->stop();
     imageLabel->setPixmap(QPixmap());
-    secondsLabel->setText(tr("Detenido"));
+    timeDisplayWidget->showStoppedMessage();
     sound->stopTheSound();
     signalTimeCompletedEmitted = false;
     emit complete30SecsFinalTimeFinished();
@@ -54,18 +87,16 @@ void CountingSecondsWidget::beginTheSecsCount()
 {
     qDebug() << "signalTimeCompletedEmitted:"<< signalTimeCompletedEmitted;
     if (!signalTimeCompletedEmitted){
-        secondsLabel->setText(
-            QString(tr("Faltan %1 minutos  y \n"
-                   " %2 segundos")).arg(
-                QString::number((int)secs/60)).arg(
-                QString::number(secs%60)));
+        timeDisplayWidget->setSecs(secs);
+        timeDisplayWidget->showNextTime();
+
         qDebug() << "secs:"<< secs ;
         --secs;
         if (secs <= 0x0)
         {
             secs=0;
             playTheSound();
-            secondsLabel->setText(tr("Tiempo Cumplido"));
+            timeDisplayWidget->showTimeCompletedMessage();
             emitTimeCompletedSignal();
         }
     } else {

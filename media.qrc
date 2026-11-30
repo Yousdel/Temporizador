@@ -8,5 +8,7 @@
         <file>Alarm.wav</file>
         <file>Alarm2.wav</file>
         <file>Alarm3.wav</file>
+        <file>images/Screenshot_1.jpg</file>
+        <file>images/s2.jpg</file>
     </qresource>
 </RCC>

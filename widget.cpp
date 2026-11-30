@@ -3,12 +3,16 @@
 
 #include "myfiles.h"
 
+
+#include "mainmenuwidget.h"
+#include "TimeDisplayWidget/timedisplaylabel.h"
+#include "TimeDisplayWidget/timedisplaylcdnumber.h"
+
 #include <QCloseEvent>
 #include <QDebug>
 //app
 #include "EncryptDecryptTextFiles/AboutWidget/aboutwidget.h"
 #include "EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h"
-#include "changeaudiodialog.h"
 #include "soundplaying.h"
 
 void Widget::showCompletedWindowTitle(){
@@ -21,6 +25,11 @@ Widget::Widget(QWidget *parent)
 {
     ui->setupUi(this);
     countingSecsWidget = new CountingSecondsWidget(0, this);
+    countingSecsWidget->setTimeDisplayWidget(
+        // new TimeDisplayLabel(this)
+        new TimeDisplayLCDNumber(this)
+        );
+    countingSecsWidget->updateWidget();
 
     connect(countingSecsWidget, &CountingSecondsWidget::timeCompleted,
             this, &Widget::showCompletedWindowTitle);
@@ -53,7 +62,14 @@ Widget::Widget(QWidget *parent)
     setMaximumSize(390,200);
     setMinimumSize(390,200);
 
+    MainMenuWidget *mainMenu = new MainMenuWidget(this);
+    connect(mainMenu, &MainMenuWidget::settingsChanged, [this, mainMenu](){
+        countingSecsWidget->setAudio(mainMenu->getSettings()->audio());
+        countingSecsWidget->setView(mainMenu->getSettings()->view());
+    });
+
     ui->horizontalLayout_2->addWidget(countingSecsWidget);
+    ui->horizontalLayout_3->addWidget(mainMenu);
 }
 
 Widget::~Widget()
@@ -88,6 +104,8 @@ Widget::on_pushButton_clicked()
     // si se da clic en Comenzar -----------------------------------------------------
     int mi = ui->spinBox->value(); // cantidad de minutos
     int secs = mi*60 + ui->secsSpinBox->value(); // cantidad de segundos
+    qDebug() << "clic en Comenzar";
+    qDebug() << mi << ":" << secs;
     countingSecsWidget->setSecs(secs);
     countingSecsWidget->start();
     ui->pushButton->setText(tr("Detener"));
@@ -100,15 +118,6 @@ void Widget::showBeginButton()
     setWindowTitle(tr("Temporizador"));
 }
 
-
-void Widget::on_about_pushButton_clicked()
-{
-    AboutWidget *w=new AboutWidget(this);
-    w->setIconFilename(":/images/icon.ico");
-    w->setAppNameString("Temporizador v.2.1");
-
-    w->show();
-}
 
 void Widget::closeEvent(QCloseEvent *event)
 {
@@ -155,10 +164,4 @@ void Widget::saveFile(bool audio_)
     f.saveFile(audio_);
 }
 
-void Widget::on_changeAudioBtn_clicked()
-{
-    ChangeAudioDialog *d=
-            new ChangeAudioDialog(this);
-    if (!d->exec()) return;
-    countingSecsWidget->setAudio(d->audio());
-}
+

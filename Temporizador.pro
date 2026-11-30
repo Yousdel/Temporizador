@@ -23,9 +23,16 @@ SOURCES += \
     EncryptDecryptTextFiles/AboutWidget/littlefontlabel.cpp \
     EncryptDecryptTextFiles/FileTools1/FileTool1/files.cpp \
     EncryptDecryptTextFiles/YouCrypt/textfilescrypt.cpp \
-    changeaudiodialog.cpp \
+    Settings/changeaudiowidget.cpp \
+    Settings/changeviewwidget.cpp \
+    Settings/settings.cpp \
+    Settings/settingsfiles.cpp \
+    Settings/settingswidget.cpp \
+    TimeDisplayWidget/timedisplaylabel.cpp \
+    TimeDisplayWidget/timedisplaylcdnumber.cpp \
     countingseconds.cpp \
     main.cpp \
+    mainmenuwidget.cpp \
     myfiles.cpp \
     soundplaying.cpp \
     widget.cpp
@@ -39,14 +46,25 @@ HEADERS += \
     EncryptDecryptTextFiles/FileTools1/FileTool1/files.h \
     EncryptDecryptTextFiles/YouCrypt/textfilescrypt.h \
     EncryptDecryptTextFiles/YouCrypt/youcrypt.hpp \
-    changeaudiodialog.h \
+    Settings/changeaudiowidget.h \
+    Settings/changeviewwidget.h \
+    Settings/settings.h \
+    Settings/settingsfiles.h \
+    Settings/settingswidget.h \
+    TimeDisplayWidget/itimedisplaywidget.h \
+    TimeDisplayWidget/timedisplaylabel.h \
+    TimeDisplayWidget/timedisplaylcdnumber.h \
     countingseconds.h \
+    mainmenuwidget.h \
     myfiles.h \
     soundplaying.h \
     widget.h
 
 FORMS += \
-    changeaudiodialog.ui \
+    Settings/changeaudiowidget.ui \
+    Settings/changeviewwidget.ui \
+    Settings/settingswidget.ui \
+    mainmenuwidget.ui \
     widget.ui
 
 TRANSLATIONS += \

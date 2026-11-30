@@ -37,9 +37,6 @@ private slots:
 
     void showBeginButton();
 
-    void on_about_pushButton_clicked();
-    void on_changeAudioBtn_clicked();
-
     void showCompletedWindowTitle();
 protected:
     virtual void closeEvent(QCloseEvent *event) override;
